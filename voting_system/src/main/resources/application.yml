@@ -1,0 +1,39 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: my-group
+      auto-offset-reset: earliest
+      key.deserializer: org.apache.kafka.common.serialization.StringDeSerializer
+      value.deserializer: org.apache.kafka.common.serialization.StringDeSerializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      linger-ms: 1
+      batch-size: 16384
+
+
+
+# security:
+#    oauth2:
+#      client:
+#        registration:
+#          google:
+#            client-id: my-cliet-id
+#            client-secret: my-client-secret
+#            scope: email,profile
+#            prompt: consent
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+

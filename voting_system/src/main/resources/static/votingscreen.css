@@ -1,0 +1,62 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #2c2f33;
+   color: #fff;
+    height:100vh
+}
+.votecontainer{
+      max-width: 1000px;
+      margin: 0 auto;
+      padding-left: 100px;
+}
+.vote-card {
+      cursor: pointer;
+      transition: 0.2s;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      color: #000;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+     flex-start: right;
+}
+
+.vote-card img {
+      width: 150px;   /* fixed size */
+      height: 150px;
+      object-fit: cover;
+      align: right
+}
+
+.vote-card.selected {
+      background-color: #0d6efd !important; /* blue */
+      color: white !important;              /* text white */
+      font-weight: 600;
+      border: 2px solid #0a58ca;
+}
+
+.vote-card:hover {
+      background-color: #f1f1f1;
+      transform: scale(1.05);
+}
+
+.selected {
+      background-color: #0d6efd !important;
+      color: white !important;
+      font-weight: 600;
+      border: 2px solid #0a58ca;
+}
+
+.navbar-nav .nav-link {
+      border: 1px solid black;
+      padding: 10px 20px;
+      border-radius: 6px;          /* smooth edges */
+      transition: background 0.3s, color 0.3s;
+}
+
+.navbar-nav .nav-link:hover {
+      background-color: #0d6efd;   /* bootstrap blue */
+      color: #fff !important;      /* text turns white */
+}

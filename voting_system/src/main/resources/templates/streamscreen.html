@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+            crossorigin="anonymous">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
+    <style>
+
+        body {
+          font-family: 'Poppins', sans-serif;
+          background: #2c2f33;
+          color: #fff;
+        }
+
+        .navbar-nav .nav-link {
+          border: 1px solid black;
+          padding: 10px 20px;
+          border-radius: 6px;          /* smooth edges */
+          transition: background 0.3s, color 0.3s;
+        }
+
+        .navbar-nav .nav-link:hover {
+          background-color: #0d6efd;   /* bootstrap blue */
+          color: #fff !important;      /* text turns white */
+        }
+
+        .center-container {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 90vh;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container justify-content-center">
+        <ul class="navbar-nav">
+            <li class="nav-item mx-3">
+                <a class="nav-link fw-semibold text-dark" href="http://localhost:8080/stream">Home</a>
+            </li>
+            <li class="nav-item mx-3">
+                <a class="nav-link fw-semibold text-dark" href="http://localhost:8080/stream">Live Stream</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+
+<div class="center-container">
+    <canvas id="myChart" style="width:100%;max-width:700px"></canvas>
+</div>
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.js"></script>
+
+
+
+<script>
+
+    Chart.plugins.register({
+     afterDatasetsDraw: function (chart) {
+    let ctx = chart.ctx;
+    chart.data.datasets.forEach(function (dataset, i) {
+      let meta = chart.getDatasetMeta(i);
+      meta.data.forEach(function (bar, index) {
+        let value = dataset.data[index];
+        ctx.fillStyle = "#fff";   // text color
+        ctx.font = "bold 14px Poppins";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(value, bar._model.x, bar._model.y - 5);
+              });
+          });
+      }
+    });
+
+    const xValues = ["TOM CRUISE", "JOHNNY DEPP", "DWAYNE JOHNSON", "LEONARDO"];
+    const yValues = [0, 0, 0, 0];
+    const barColors = ["yellow", "green", "blue", "violet"];
+
+    const chart = new Chart("myChart", {
+      type: "bar",
+      data: {
+        labels: xValues,
+        datasets: [{
+          backgroundColor: barColors,
+          data: yValues
+        }]
+      },
+      options: {
+        legend: { display: false },
+        title: {
+          display: true,
+          text: "Live Voting Counts"
+        },
+        animation: {
+          duration: 800, // smooth bar transition
+          onComplete: function () {
+            let chart = this.chart;
+            let ctx = chart.ctx;
+            ctx.font = "14px Poppins";
+            ctx.fillStyle = "#fff";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+
+            this.data.datasets.forEach(function (dataset) {
+              let meta = chart.controller.getDatasetMeta(0);
+              meta.data.forEach(function (bar, index) {
+                let value = dataset.data[index];
+                ctx.fillText(value, bar._model.x, bar._model.y - 5);
+              });
+            });
+          }
+        },
+        scales: {
+          xAxes: [{ gridLines: { display: false } }],
+          yAxes: [{
+            gridLines: { display: false },
+            ticks: { beginAtZero: true, max: 1000 }
+          }]
+        }
+      }
+    });
+
+    var socket = new SockJS('/ws');
+    var stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, function () {
+      stompClient.subscribe('/topic/values', function (message) {
+       const data = JSON.parse(message.body);;
+       chart.data.datasets[0].data = [
+       data.actor1,
+       data.actor2,
+       data.actor3,
+       data.actor4
+        ];
+       setInterval(() => {
+            chart.update();
+        }, 2000);
+
+      });
+    });
+
+</script>
+</body>
+</html>
